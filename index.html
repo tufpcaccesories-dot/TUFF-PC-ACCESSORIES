@@ -2218,23 +2218,47 @@ document.addEventListener("click", function(e) {
   e.preventDefault();
   e.stopImmediatePropagation();
 
-  // Walk up from the Checkout button to find the full cart drawer containing items + total
-  let cart = btn.parentElement;
-  while (cart && cart !== document.body) {
-    if (cart.innerText.includes("₹") && (cart.innerText.includes("×") || cart.innerText.includes("Remove") || cart.querySelectorAll("img").length > 0)) {
-      break;
-    }
-    cart = cart.parentElement;
+  // 1. Search localStorage for your saved cart items array
+  let savedItems = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    try {
+      const data = JSON.parse(localStorage.getItem(localStorage.key(i)));
+      if (Array.isArray(data) && data.length > 0 && (data[0].name || data[0].title || data[0].price)) {
+        savedItems = data;
+        break;
+      }
+    } catch (err) {}
   }
 
-  let items = cart ? cart.innerText
-    .replace(/Your Cart|Cart|Checkout|Remove|Delete|×|— checkout is not connected to payments\./gi, "")
-    .replace(/\n{2,}/g, "\n")
-    .trim() : "1x Item";
+  let orderText = "";
 
-  const msg = "Hi TUFF PC ACCESSORIES! I want to place an order:\n\n" + items + "\n\nPlease share UPI / COD details.";
+  if (savedItems.length > 0) {
+    let total = 0;
+    let lines = savedItems.map((item, idx) => {
+      const name = item.name || item.title || "Item";
+      const price = Number(item.price) || 0;
+      const qty = Number(item.qty || item.quantity) || 1;
+      total += price * qty;
+
+      const specs = [
+        item.model ? "Model: " + item.model : "",
+        item.size ? "Size: " + item.size : "",
+        item.palmRest ? "Palm Rest: " + item.palmRest : ""
+      ].filter(Boolean).join(", ");
+
+      return (idx + 1) + ". " + name + (specs ? " (" + specs + ")" : "") + " x" + qty + " - ₹" + (price * qty);
+    });
+
+    orderText = lines.join("\n") + "\n\nTotal: ₹" + total;
+  } else {
+    // Fallback: grab the outermost cart drawer
+    const drawer = btn.closest("[id*='cart'], [class*='cart'], aside, dialog") || btn.parentElement.parentElement.parentElement;
+    orderText = drawer ? drawer.innerText.replace(/Your Cart|Cart|Checkout|— checkout is not connected to payments\./gi, "").trim() : "1x Item";
+  }
+
+  const msg = "Hi TUFF PC ACCESSORIES! I want to place an order:\n\n" + orderText + "\n\nPlease share UPI / COD details.";
   const phone = "91" + "9818761095";
-const url = "https:" + String.fromCharCode(47,47) + "api." + "whatsapp.com" + String.fromCharCode(47) + "send?phone=" + phone + "&text=" + encodeURIComponent(msg);
+  const url = "https:" + String.fromCharCode(47,47) + "api." + "whatsapp.com" + String.fromCharCode(47) + "send?phone=" + phone + "&text=" + encodeURIComponent(msg);
 
   window.open(url, "_blank");
 }, true);
