@@ -2218,15 +2218,26 @@ document.addEventListener("click", function(e) {
   e.preventDefault();
   e.stopImmediatePropagation();
 
-  const cart = btn.closest("aside, section, [id*='cart'], [class*='cart']") || btn.parentElement.parentElement;
-  const items = cart ? cart.innerText.replace(/Checkout|Your Cart|— checkout is not connected to payments\./gi, "").trim() : "1x Item";
-  const msg = "Hi TUFF PC ACCESSORIES! I want to place an order:\n\n" + items + "\n\nPlease share UPI / COD details.";
+  // Walk up from the Checkout button to find the full cart drawer containing items + total
+  let cart = btn.parentElement;
+  while (cart && cart !== document.body) {
+    if (cart.innerText.includes("₹") && (cart.innerText.includes("×") || cart.innerText.includes("Remove") || cart.querySelectorAll("img").length > 0)) {
+      break;
+    }
+    cart = cart.parentElement;
+  }
 
+  let items = cart ? cart.innerText
+    .replace(/Your Cart|Cart|Checkout|Remove|Delete|×|— checkout is not connected to payments\./gi, "")
+    .replace(/\n{2,}/g, "\n")
+    .trim() : "1x Item";
+
+  const msg = "Hi TUFF PC ACCESSORIES! I want to place an order:\n\n" + items + "\n\nPlease share UPI / COD details.";
   const phone = "91" + "9818761095";
-const url = "https:" + String.fromCharCode(47,47) + "api.whatsapp.com" + String.fromCharCode(47) + "send?phone=" + phone + "&text=" + encodeURIComponent(msg);
+const url = "https:" + String.fromCharCode(47,47) + "api." + "whatsapp.com" + String.fromCharCode(47) + "send?phone=" + phone + "&text=" + encodeURIComponent(msg);
 
   window.open(url, "_blank");
 }, true);
-</script>  
+</script>
 </body>
 </html>
