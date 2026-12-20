@@ -2210,5 +2210,29 @@
   renderCart();
 })();
 </script>
+  <script>
+document.addEventListener("DOMContentLoaded", function() {
+  const buttons = document.querySelectorAll("button, a");
+  buttons.forEach(function(btn) {
+    if (btn.textContent.trim().toLowerCase() === "checkout") {
+      btn.addEventListener("click", function(e) {
+        e.preventDefault();
+        
+        const cartContainer = btn.closest("aside, section, [id*='cart'], [class*='cart']") || btn.parentElement.parentElement;
+        const rawText = cartContainer ? cartContainer.innerText
+          .replace(/Checkout/gi, "")
+          .replace("— checkout is not connected to payments.", "")
+          .replace("Your Cart", "")
+          .trim() : "1x Mouse Pad / Laptop Skin";
+
+        const message = "Hi TUFF PC ACCESSORIES! I want to place an order:\n\n" + rawText + "\n\nPlease share UPI / COD details.";
+        const domain = "https://api.whatsapp.com";
+        const whatsappUrl = domain + "/send?phone=919818761095&text=" + encodeURIComponent(message);
+        window.open(whatsappUrl, "_blank");
+      });
+    }
+  });
+});
+</script>
 </body>
 </html>
