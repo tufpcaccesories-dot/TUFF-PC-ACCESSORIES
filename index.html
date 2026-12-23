@@ -2210,9 +2210,82 @@
   /* ---------- INIT ---------- */
   renderCart();
 })();
-</script>
+
 <script>
 document.addEventListener("click", function(e) {
+  const btn = e.target.closest("#checkoutBtn");
+
+  if (!btn || btn.textContent.trim().toLowerCase() !== "order via whatsapp") {
+    return;
+  }
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const itemEls = document.querySelectorAll(".cart-item");
+
+  if (itemEls.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  const lines = [];
+
+  itemEls.forEach(function(el, i) {
+    const name = el.querySelector(".ci-name")
+      ? el.querySelector(".ci-name").innerText.trim()
+      : "Item";
+
+    const variant = el.querySelector(".ci-variant")
+      ? el.querySelector(".ci-variant").innerText.trim()
+      : "";
+
+    const custom = el.querySelector(".ci-custom")
+      ? el.querySelector(".ci-custom").innerText.replace(/\n+/g, ", ").trim()
+      : "";
+
+    const price = el.querySelector(".ci-price")
+      ? el.querySelector(".ci-price").innerText.trim()
+      : "";
+
+    let line = (i + 1) + ". " + name;
+
+    if (variant) line += " (" + variant + ")";
+    if (custom) line += " [" + custom + "]";
+    if (price) line += " — " + price;
+
+    lines.push(line);
+  });
+
+  const footerBox = btn.parentElement;
+
+  const totals = footerBox
+    ? footerBox.innerText.replace(
+        /ORDER VIA WHATSAPP|Order through WhatsApp\.[^\n]*/gi,
+        ""
+      ).trim()
+    : "";
+
+  const msg =
+    "Hi TUFF PC ACCESSORIES! I want to place an order:\n\n" +
+    lines.join("\n") +
+    (totals ? "\n\n" + totals : "") +
+    "\n\nPlease share your UPI QR for payment.";
+
+  const phone = "919818761095";
+
+  const url =
+    "https://api.whatsapp.com/send?phone=" +
+    phone +
+    "&text=" +
+    encodeURIComponent(msg);
+
+  window.open(url, "_blank");
+
+}, true);
+</script>
+
+
   const btn = e.target.closest("button, a");
   if (!btn || btn.textContent.trim().toLowerCase() !== "checkout") return;
 
